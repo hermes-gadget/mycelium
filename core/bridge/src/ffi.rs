@@ -1098,6 +1098,7 @@ pub unsafe extern "C" fn meshemu_gps_set_gpx(
 #[no_mangle]
 pub unsafe extern "C" fn meshemu_gps_destroy(gps: *mut c_void) {
     if !gps.is_null() {
+        let _handle_lock = lock(&GPS_HANDLE_LOCK);
         unsafe { drop(Box::from_raw(gps.cast::<GpsHandle>())) };
     }
 }
@@ -1691,6 +1692,7 @@ pub unsafe extern "C" fn meshemu_board_get_last_boot_phase_for_instance(
 #[no_mangle]
 pub unsafe extern "C" fn meshemu_board_destroy(board: *mut c_void) {
     if !board.is_null() {
+        let _handle_lock = lock(&BOARD_HANDLE_LOCK);
         unsafe { drop(Box::from_raw(board.cast::<VirtualBoard>())) };
     }
 }
@@ -1761,6 +1763,7 @@ pub unsafe extern "C" fn meshemu_i2c_keyboard_set_cross_reset(
 #[no_mangle]
 pub unsafe extern "C" fn meshemu_i2c_keyboard_destroy(keyboard: *mut c_void) {
     if !keyboard.is_null() {
+        let _handle_lock = lock(&KEYBOARD_HANDLE_LOCK);
         unsafe { drop(Box::from_raw(keyboard.cast::<SharedI2cKeyboard>())) };
     }
 }
@@ -2001,6 +2004,7 @@ pub unsafe extern "C" fn meshemu_wire_read(wire: *mut c_void) -> i32 {
 #[no_mangle]
 pub unsafe extern "C" fn meshemu_wire_shim_destroy(wire: *mut c_void) {
     if !wire.is_null() {
+        let _handle_lock = lock(&WIRE_HANDLE_LOCK);
         unsafe { drop(Box::from_raw(wire.cast::<WireShim>())) };
     }
 }
@@ -2844,6 +2848,7 @@ pub unsafe extern "C" fn meshemu_radio_destroy(radio: *mut c_void) {
         return;
     }
 
+    let _handle_lock = lock(&RADIO_HANDLE_LOCK);
     let handle = unsafe { Box::from_raw(radio as *mut RadioHandle) };
     let mut state = lock(&BUS);
     state.bus.unregister_node(&handle.node_id);
@@ -2934,6 +2939,7 @@ mod input_ffi_tests {
             unsafe { meshemu_i2c_keyboard_create_for_instance(second_id.as_ptr()) };
         let second_keyboard_ref = unsafe { keyboard_ref(second_keyboard) }.unwrap();
         assert_eq!(second_keyboard_ref.lock().unwrap().backlight(), 0);
+        drop(second_keyboard_ref);
 
         unsafe {
             meshemu_i2c_keyboard_destroy(second_keyboard);
