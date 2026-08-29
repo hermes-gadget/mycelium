@@ -1062,7 +1062,9 @@ pub unsafe extern "C" fn meshemu_gps_set_waypoints(
     }
     let values = unsafe { std::slice::from_raw_parts(lat_lon_pairs, point_count * 2) };
     let points = values
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| (pair[0], pair[1]))
         .collect();
     gps.manager.set_waypoints(points, speed_mps)

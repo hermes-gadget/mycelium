@@ -202,7 +202,7 @@ impl DisplayWindow {
             .checked_mul(self.height as usize)
             .context("display dimensions overflowed")?;
         let mut rgb = Vec::with_capacity(pixel_count * 3);
-        for bytes in self.framebuffer.chunks_exact(2) {
+        for bytes in self.framebuffer.as_chunks::<2>().0 {
             let pixel = u16::from_ne_bytes([bytes[0], bytes[1]]);
             let red = ((pixel >> 11) & 0x1f) as u8;
             let green = ((pixel >> 5) & 0x3f) as u8;

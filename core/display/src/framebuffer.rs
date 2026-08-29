@@ -89,7 +89,7 @@ fn convert_rgb565(
         return None;
     }
     let mut converted = Vec::with_capacity(pixels.len());
-    for bytes in pixels.chunks_exact(BYTES_PER_PIXEL) {
+    for bytes in pixels.as_chunks::<BYTES_PER_PIXEL>().0 {
         let value = match source {
             Rgb565ByteOrder::HostNative => u16::from_ne_bytes([bytes[0], bytes[1]]),
             Rgb565ByteOrder::St7789Wire => u16::from_be_bytes([bytes[0], bytes[1]]),
